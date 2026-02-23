@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Donation History — BloodLink{% endblock %}
+
+{% block content %}
+<div class="content-wrapper" style="max-width:720px;">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="section-title mb-0">Donation History</h2>
+        <a href="{{ url_for('donor.profile') }}" class="btn btn-outline-custom btn-sm">
+            <i class="bi bi-arrow-left"></i> Back to Profile
+        </a>
+    </div>
+
+    <!-- Add Donation -->
+    <div class="profile-section">
+        <h3><i class="bi bi-plus-circle text-danger"></i> Log a Donation</h3>
+        <form method="POST" action="{{ url_for('donor.add_donation') }}">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="donation_date">Date</label>
+                    <input type="date" name="donation_date" id="donation_date" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="location">Location</label>
+                    <input type="text" name="location" id="location" class="form-control"
+                        placeholder="Hospital / Blood bank">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="notes">Notes</label>
+                    <input type="text" name="notes" id="notes" class="form-control" placeholder="Optional notes">
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary-custom">
+                        <i class="bi bi-check-lg"></i> Add Record
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- History List -->
+    <div class="profile-section">
+        <h3><i class="bi bi-clock-history text-danger"></i> Past Donations</h3>
+        {% if donations %}
+        {% for d in donations %}
+        <div class="result-item mb-2">
+            <div class="blood-badge" style="width:42px; height:42px; font-size:1.1rem;">
+                <i class="bi bi-droplet-fill"></i>
+            </div>
+            <div class="result-info flex-grow-1">
+                <h5 class="mb-0">{{ d['donation_date'] }}</h5>
+                <span class="result-meta">
+                    {% if d['location'] %}<i class="bi bi-geo-alt-fill"></i> {{ d['location'] }}{% endif %}
+                    {% if d['notes'] %} — {{ d['notes'] }}{% endif %}
+                </span>
+            </div>
+            <form method="POST" action="{{ url_for('donor.delete_donation', donation_id=d['id']) }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm"
+                    onclick="return confirm('Remove this record?')">
+                    <i class="bi bi-trash3"></i>
+                </button>
+            </form>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-muted text-center py-3">
+            <i class="bi bi-inbox" style="font-size:2rem; display:block; margin-bottom:0.5rem;"></i>
+            No donations recorded yet. Use the form above to add your first one!
+        </p>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

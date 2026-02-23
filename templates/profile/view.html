@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}My Profile — BloodLink{% endblock %}
+
+{% block content %}
+<div class="content-wrapper" style="max-width:720px;">
+
+    <!-- Profile Header -->
+    <div class="profile-section">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <h2 class="fw-bold mb-1">{{ user['name'] }}</h2>
+                <p class="text-muted mb-2">{{ user['email'] }}</p>
+                {% if user['is_donor'] %}
+                <span class="donor-badge active"><i class="bi bi-check-circle-fill"></i> Active Donor</span>
+                {% else %}
+                <span class="donor-badge inactive"><i class="bi bi-x-circle-fill"></i> Not Donating</span>
+                {% endif %}
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <div
+                    style="width:60px; height:60px; background:var(--gradient); color:#fff; border-radius:14px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.25rem;">
+                    {{ user['blood_group'] }}
+                </div>
+            </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- Donor Toggle -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <strong>Donor Status</strong>
+                <p class="text-muted mb-0" style="font-size:0.875rem;">
+                    {% if user['is_donor'] %}
+                    You are visible in search results. People can find and contact you.
+                    {% else %}
+                    You are hidden from search results. Toggle on to be discoverable.
+                    {% endif %}
+                </p>
+            </div>
+            <form method="POST" action="{{ url_for('donor.toggle_donor') }}">
+                {% if user['is_donor'] %}
+                <button type="submit" class="btn btn-outline-custom btn-sm"
+                    onclick="return confirm('Stop donating? You will be hidden from search.')">
+                    <i class="bi bi-pause-circle"></i> Stop Donating
+                </button>
+                {% else %}
+                <button type="submit" class="btn btn-primary-custom btn-sm">
+                    <i class="bi bi-heart-pulse"></i> Start Donating
+                </button>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Profile -->
+    <div class="profile-section">
+        <h3><i class="bi bi-pencil-square text-danger"></i> Edit Profile</h3>
+        <form method="POST" action="{{ url_for('donor.edit_profile') }}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="name">Full Name</label>
+                    <input type="text" name="name" id="name" class="form-control" value="{{ user['name'] }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="phone">Phone</label>
+                    <input type="tel" name="phone" id="phone" class="form-control" value="{{ user['phone'] }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="city">City</label>
+                    <input type="text" name="city" id="city" class="form-control" value="{{ user['city'] }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="blood_group">Blood Group</label>
+                    <select name="blood_group" id="blood_group" class="form-select" required>
+                        {% for bg in ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"] %}
+                        <option value="{{ bg }}" {{ 'selected' if user['blood_group']==bg }}>{{ bg }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary-custom">
+                        <i class="bi bi-check-lg"></i> Save Changes
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Recent Donations -->
+    <div class="profile-section">
+        <h3><i class="bi bi-clock-history text-danger"></i> Recent Donations</h3>
+        {% if donations %}
+        {% for d in donations %}
+        <div class="result-item mb-2">
+            <div class="blood-badge" style="width:42px; height:42px; font-size:1.1rem;">
+                <i class="bi bi-droplet-fill"></i>
+            </div>
+            <div class="result-info flex-grow-1">
+                <h5 class="mb-0">{{ d['donation_date'] }}</h5>
+                <span class="result-meta">
+                    {% if d['location'] %}<i class="bi bi-geo-alt-fill"></i> {{ d['location'] }}{% endif %}
+                    {% if d['notes'] %} — {{ d['notes'] }}{% endif %}
+                </span>
+            </div>
+        </div>
+        {% endfor %}
+        <a href="{{ url_for('donor.history') }}" class="btn btn-outline-custom btn-sm mt-3">
+            View All & Add New <i class="bi bi-arrow-right"></i>
+        </a>
+        {% else %}
+        <p class="text-muted">No donations recorded yet.</p>
+        <a href="{{ url_for('donor.history') }}" class="btn btn-primary-custom btn-sm">
+            <i class="bi bi-plus-circle"></i> Log Your First Donation
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="profile-section" style="border-color:#fecaca;">
+        <h3 style="color:#b91c1c; border-color:#fecaca;">
+            <i class="bi bi-exclamation-triangle-fill"></i> Danger Zone
+        </h3>
+        <p class="text-muted" style="font-size:0.9rem;">
+            Deleting your account is permanent. All your data and donation history will be removed.
+        </p>
+        <form method="POST" action="{{ url_for('donor.delete_account') }}">
+            <button type="submit" class="btn btn-outline-danger btn-sm"
+                onclick="return confirm('Are you absolutely sure? This cannot be undone.')">
+                <i class="bi bi-trash3"></i> Delete My Account
+            </button>
+        </form>
+    </div>
+
+</div>
+{% endblock %}
