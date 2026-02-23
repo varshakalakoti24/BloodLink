@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}BloodLink — Save Lives. Donate Blood.{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero text-center">
+    <div class="container position-relative" style="z-index:1">
+        <h1>Save Lives.<br>Donate Blood.</h1>
+        <p class="lead">
+            A smart platform connecting blood donors with those in urgent need.
+            {% if total_donors > 0 %}
+            <br><strong>{{ total_donors }}</strong> active donors and counting.
+            {% endif %}
+        </p>
+        <div class="mt-4 d-flex justify-content-center gap-3 flex-wrap">
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('donor.profile') }}" class="btn btn-light btn-lg text-danger fw-bold">
+                <i class="bi bi-person-circle"></i> My Profile
+            </a>
+            {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg text-danger fw-bold">
+                <i class="bi bi-heart-pulse"></i> Become a Donor
+            </a>
+            {% endif %}
+            <a href="{{ url_for('search.search') }}" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-search"></i> Find a Donor
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="container" style="margin-top:-2rem; position:relative; z-index:2;">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card-custom p-4 text-center h-100">
+                <div class="card-icon mx-auto"><i class="bi bi-droplet-half text-danger"></i></div>
+                <h4>Quick Registration</h4>
+                <p>Sign up in under a minute and become available to help patients in need.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card-custom p-4 text-center h-100">
+                <div class="card-icon mx-auto"><i class="bi bi-search text-danger"></i></div>
+                <h4>Smart Search</h4>
+                <p>Find donors by blood group, city, or name — with compatibility matching.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card-custom p-4 text-center h-100">
+                <div class="card-icon mx-auto"><i class="bi bi-graph-up text-danger"></i></div>
+                <h4>Live Dashboard</h4>
+                <p>Monitor donor statistics and blood group availability at a glance.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How it Works -->
+<section class="content-wrapper text-center">
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-subtitle">Three simple steps to save a life</p>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="p-3">
+                <div class="step-icon"><i class="bi bi-1-circle-fill"></i></div>
+                <h5 class="fw-bold">Create Account</h5>
+                <p class="text-muted">Sign up to join the community of donors.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3">
+                <div class="step-icon"><i class="bi bi-2-circle-fill"></i></div>
+                <h5 class="fw-bold">Set Availability</h5>
+                <p class="text-muted">Toggle your donor status on or off at any time.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3">
+                <div class="step-icon"><i class="bi bi-3-circle-fill"></i></div>
+                <h5 class="fw-bold">Get Found</h5>
+                <p class="text-muted">People in need can find and contact you directly.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="text-center" style="padding:3rem 1rem;">
+    <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-primary-custom btn-lg">
+        <i class="bi bi-bar-chart-line"></i> View Live Dashboard
+    </a>
+</section>
+{% endblock %}
